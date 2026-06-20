@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pagamento Premium</title>
+  <link rel="preconnect" href__="https://fonts.googleapis.com" />
+  <link href__="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f3f4f8;
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: #2563eb;
+      color: #fff;
+      padding: 16px;
+    }
+    .header-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+    .header-btn {
+      background: none; border: none; color: #fff;
+      cursor: pointer; font-size: 20px; width: 28px;
+    }
+
+    /* ── CONTAINER ── */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    /* ── STEP INDICATOR ── */
+    .steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .step-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      background: #e2e8f0; color: #64748b;
+      transition: all .3s;
+    }
+    .step-circle.active { background: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.35); }
+    .step-circle.done   { background: #2563eb; color: #fff; }
+    .step-label { font-size: 11px; font-weight: 500; color: #64748b; }
+    .step-label.active, .step-label.done { color: #2563eb; }
+    .step-line { width: 48px; height: 2px; border-radius: 9px; background: #e2e8f0; margin-bottom: 20px; transition: all .3s; }
+    .step-line.done { background: #2563eb; }
+
+    /* ── TITLE ── */
+    .page-title { text-align: center; margin-bottom: 24px; }
+    .page-title h2 { font-size: 20px; font-weight: 800; }
+    .page-title h2 span { color: #2563eb; }
+    .page-title p { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+    /* ── SECTION LABEL ── */
+    .section-label { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: #0f172a; }
+
+    /* ── COUNTRY GRID ── */
+    .country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .country-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 12px; border-radius: 14px;
+      border: 2px solid #e2e8f0; background: #fff;
+      cursor: pointer; transition: all .2s; text-align: left;
+    }
+    .country-btn.selected { border-color: #2563eb; background: #eff6ff; }
+    .radio-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all .2s;
+    }
+    .country-btn.selected .radio-dot { border-color: #2563eb; }
+    .radio-inner { width: 10px; height: 10px; border-radius: 50%; background: #2563eb; display: none; }
+    .country-btn.selected .radio-inner { display: block; }
+    .country-flag { font-size: 22px; }
+    .country-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .country-currency { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    /* ── PLAN CARD ── */
+    .plans { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .plan-btn {
+      position: relative; display: flex; align-items: center; gap: 14px;
+      padding: 16px; border-radius: 14px;
+      border: 2px solid #e2e8f0; background: #fff;
+      cursor: pointer; transition: all .2s; text-align: left; width: 100%;
+    }
+    .plan-btn.selected { border-color: #2563eb; background: #eff6ff; box-shadow: 0 4px 16px rgba(37,99,235,.12); }
+    .plan-badge {
+      position: absolute; top: -10px; right: 12px;
+      background: #2563eb; color: #fff;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      padding: 2px 10px; border-radius: 999px; text-transform: uppercase;
+    }
+    .plan-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: #eff6ff; color: #2563eb;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .plan-btn.selected .plan-icon { background: #2563eb; color: #fff; }
+    .plan-info { flex: 1; }
+    .plan-name { font-size: 13px; font-weight: 700; color: #0f172a; }
+    .plan-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .plan-price { text-align: right; }
+    .plan-price-val { font-size: 17px; font-weight: 800; color: #2563eb; }
+    .plan-price-dur { font-size: 11px; color: #64748b; }
+
+    /* ── METHOD CARD ── */
+    .methods { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .method-btn {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px; border-radius: 14px;
+      border: 2px solid #e2e8f0; background: #fff;
+      cursor: pointer; transition: all .2s; text-align: left; width: 100%;
+    }
+    .method-btn.selected { border-color: #2563eb; background: #eff6ff; }
+    .method-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .method-icon.blue   { background: #2563eb; }
+    .method-icon.orange { background: #f97316; }
+    .method-icon.green  { background: #16a34a; }
+    .method-info { flex: 1; }
+    .method-name { font-size: 13px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+    .method-badge { font-size: 10px; font-weight: 700; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; }
+    .method-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .method-arrow { color: #94a3b8; font-size: 18px; }
+
+    /* ── SUMMARY BOX ── */
+    .summary-box {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 16px; display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 12px;
+    }
+    .summary-label { font-size: 11px; color: #64748b; }
+    .summary-plan  { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .summary-price { font-size: 22px; font-weight: 800; color: #2563eb; }
+
+    /* ── DETAIL CARD (Step 2 + 3) ── */
+    .detail-card {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px;
+      padding: 16px; margin-bottom: 20px;
+    }
+    .detail-row {
+      display: flex; justify-content: space-between;
+      font-size: 13px; padding: 5px 0;
+      border-bottom: 1px solid #dbeafe;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key   { color: #64748b; }
+    .detail-val   { font-weight: 600; color: #0f172a; }
+    .detail-val.blue { color: #2563eb; font-weight: 800; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #0f172a;
+    }
+    .form-label span { color: #2563eb; font-size: 16px; }
+    .form-input {
+      width: 100%; height: 48px; padding: 0 14px;
+      border: 1px solid #cbd5e1; border-radius: 12px;
+      font-size: 14px; font-family: 'Inter', sans-serif;
+      background: #fff; outline: none; transition: border .2s;
+    }
+    .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+
+    /* ── SECURITY NOTE ── */
+    .security-note {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      color: #64748b; font-size: 11px; margin-bottom: 16px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; height: 56px; border-radius: 16px;
+      background: #2563eb; color: #fff;
+      font-size: 14px; font-weight: 800; letter-spacing: 1px;
+      border: none; cursor: pointer; transition: background .2s;
+      box-shadow: 0 8px 20px rgba(37,99,235,.25);
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; box-shadow: none; }
+    .btn-whatsapp {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; height: 56px; border-radius: 16px;
+      background: #16a34a; color: #fff;
+      font-size: 14px; font-weight: 800; letter-spacing: 1px;
+      border: none; cursor: pointer; transition: background .2s;
+      box-shadow: 0 8px 20px rgba(22,163,74,.25);
+    }
+    .btn-whatsapp:hover  { background: #15803d; }
+    .btn-whatsapp:disabled { background: #86efac; cursor: not-allowed; box-shadow: none; }
+    .btn-outline {
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto; padding: 0 32px; height: 48px; border-radius: 12px;
+      background: #fff; border: 2px solid #e2e8f0; color: #0f172a;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-outline:hover { border-color: #2563eb; color: #2563eb; }
+
+    /* ── CONFIRMATION ── */
+    .confirm-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: #dcfce7; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 40px;
+    }
+    .confirm-title { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .confirm-desc  { font-size: 13px; color: #64748b; text-align: center; max-width: 300px; margin: 0 auto 20px; line-height: 1.6; }
+
+    /* ── FOOTER BADGES ── */
+    .footer-badges {
+      border-top: 1px solid #e2e8f0; padding-top: 24px; margin-top: 32px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 24px; flex-wrap: wrap;
+    }
+    .badge-item { display: flex; align-items: center; gap: 8px; }
+    .badge-icon { font-size: 20px; color: #2563eb; }
+    .badge-text-title { font-size: 12px; font-weight: 600; color: #0f172a; }
+    .badge-text-sub   { font-size: 10px; color: #64748b; }
+
+    /* ── PAGE VISIBILITY ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .page.active { animation: fadeIn .25s ease; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <button class="header-btn" id="btnBack" onclick="goBack()">&#8592;</button>
+    <h1>PAGAMENTO</h1>
+    <span style="font-size:18px;">&#9733;</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STEP INDICATOR -->
+  <div class="steps">
+    <div class="step-item">
+      <div class="step-circle active" id="sc1">1</div>
+      <span class="step-label active" id="sl1">Método</span>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc2">2</div>
+      <span class="step-label" id="sl2">Dados</span>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc3">3</div>
+      <span class="step-label" id="sl3">Confirmação</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 1 -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="page active" id="page1">
+
+    <div class="page-title">
+      <h2>Ative a sua versão <span>PREMIUM</span></h2>
+      <p>Escolha o país e o método de pagamento.</p>
+    </div>
+
+    <!-- Country -->
+    <div class="country-grid">
+      <button class="country-btn selected" id="btn-angola" onclick="selectCountry('angola')">
+        <div class="radio-dot"><div class="radio-inner"></div></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="country-flag">🇦🇴</span>
+            <span class="country-name">Angola</span>
+          </div>
+          <div class="country-currency">AOA – Kwanza</div>
+        </div>
+      </button>
+      <button class="country-btn" id="btn-mozambique" onclick="selectCountry('mozambique')">
+        <div class="radio-dot"><div class="radio-inner"></div></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="country-flag">🇲🇿</span>
+            <span class="country-name">Moçambique</span>
+          </div>
+          <div class="country-currency">MZN – Metical</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Plans -->
+    <p class="section-label">Escolha o plano</p>
+    <div class="plans" id="plansContainer"></div>
+
+    <!-- Payment Methods -->
+    <p class="section-label">Métodos de pagamento</p>
+    <div class="methods" id="methodsContainer"></div>
+
+    <!-- Summary -->
+    <div class="summary-box">
+      <div>
+        <div class="summary-label">Resumo do pagamento</div>
+        <div class="summary-plan" id="summaryPlan">Plano 5 Dias – 5 dias</div>
+      </div>
+      <div class="summary-price" id="summaryPrice">AOA 10.000</div>
+    </div>
+
+    <!-- Security -->
+    <div class="security-note">🔒 Pagamento 100% seguro e protegido</div>
+
+    <!-- CTA -->
+    <button class="btn-primary" onclick="goToStep2()">
+      CONTINUAR PARA PAGAMENTO ›
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 2 -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="page" id="page2">
+
+    <div class="page-title">
+      <h2>Insira os seus dados</h2>
+      <p>Preencha o email e senha para ativar o seu acesso.</p>
+    </div>
+
+    <div class="detail-card" id="detailCard2"></div>
+
+    <div class="form-group">
+      <label class="form-label">
+        <span>✉</span> Email
+      </label>
+      <input class="form-input" type="email" id="emailInput" placeholder="seu.email@exemplo.com" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">
+        <span>🔑</span> Senha
+      </label>
+      <input class="form-input" type="password" id="passInput" placeholder="Insira a sua senha" />
+    </div>
+
+    <div class="security-note">🔒 Os seus dados estão seguros e protegidos</div>
+
+    <button class="btn-whatsapp" id="btnWhatsApp" onclick="sendWhatsApp()">
+      <span>📲</span> ENVIAR VIA WHATSAPP
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 3 — CONFIRMATION -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="page" id="page3" style="text-align:center;padding-top:32px;">
+
+    <div class="confirm-icon">✅</div>
+    <div class="confirm-title">Pedido Enviado!</div>
+    <div class="confirm-desc">
+      A sua mensagem foi enviada via WhatsApp. Aguarde a confirmação do pagamento e a ativação da sua conta.
+    </div>
+
+    <div class="detail-card" id="detailCard3" style="text-align:left;max-width:340px;margin:0 auto 24px;"></div>
+
+    <button class="btn-outline" onclick="resetApp()">Fazer Novo Pedido</button>
+  </div>
+
+  <!-- FOOTER BADGES -->
+  <div class="footer-badges">
+    <div class="badge-item">
+      <span class="badge-icon">🛡️</span>
+      <div>
+        <div class="badge-text-title">Transação segura</div>
+        <div class="badge-text-sub">Dados protegidos</div>
+      </div>
+    </div>
+    <div class="badge-item">
+      <span class="badge-icon">🎧</span>
+      <div>
+        <div class="badge-text-title">Suporte 24/7</div>
+        <div class="badge-text-sub">Sempre aqui</div>
+      </div>
+    </div>
+    <div class="badge-item">
+      <span class="badge-icon">⭐</span>
+      <div>
+        <div class="badge-text-title">Confiável</div>
+        <div class="badge-text-sub">Milhares de usuários</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  /* ─── DATA ─── */
+  const plans = {
+    angola: [
+      { id:'ao_5',  name:'Plano 5 Dias',  duration:'5 dias',  price:'10.000', currency:'AOA', icon:'⚡', features:'Acesso completo por 5 dias', popular:false },
+      { id:'ao_10', name:'Plano 10 Dias', duration:'10 dias', price:'19.500', currency:'AOA', icon:'👑', features:'Acesso completo por 10 dias', popular:true  }
+    ],
+    mozambique: [
+      { id:'mz_3', name:'Plano 3 Dias', duration:'3 dias', price:'350', currency:'MZN', icon:'⚡', features:'Acesso completo por 3 dias', popular:false },
+      { id:'mz_7', name:'Plano 7 Dias', duration:'7 dias', price:'500', currency:'MZN', icon:'👑', features:'Acesso completo por 7 dias', popular:true  }
+    ]
+  };
+
+  const methods = {
+    angola: [
+      { id:'multicaixa', name:'Multicaixa Express', desc:'Pague com a sua carteira Multicaixa', badge:'Recomendado', iconClass:'blue', icon:'💳' },
+      { id:'unitel',     name:'Unitel Money',       desc:'Pague com a sua conta Unitel Money', badge:'',           iconClass:'orange', icon:'📱' }
+    ],
+    mozambique: [
+      { id:'emola', name:'e-Mola', desc:'Pague com a sua conta e-Mola', badge:'Recomendado', iconClass:'green', icon:'📱' }
+    ]
+  };
+
+  const countryNames = { angola:'Angola', mozambique:'Moçambique' };
+  const methodNames  = { multicaixa:'Multicaixa Express', unitel:'Unitel Money', emola:'e-Mola' };
+
+  /* ─── STATE ─── */
+  let state = {
+    step: 1,
+    country: 'angola',
+    plan: 'ao_5',
+    method: 'multicaixa'
+  };
+
+  /* ─── RENDER PLANS ─── */
+  function renderPlans() {
+    const container = document.getElementById('plansContainer');
+    container.innerHTML = '';
+    plans[state.country].forEach(p => {
+      const sel = state.plan === p.id;
+      container.innerHTML += `
+        <button class="plan-btn ${sel?'selected':''}" onclick="selectPlan('${p.id}')">
+          ${p.popular ? '<span class="plan-badge">Popular</span>' : ''}
+          <div class="plan-icon">${p.icon}</div>
+          <div class="plan-info">
+            <div class="plan-name">${p.name}</div>
+            <div class="plan-desc">${p.features}</div>
+          </div>
+          <div class="plan-price">
+            <div class="plan-price-val">${p.currency} ${p.price}</div>
+            <div class="plan-price-dur">/ ${p.duration}</div>
+          </div>
+        </button>`;
+    });
+    updateSummary();
+  }
+
+  /* ─── RENDER METHODS ─── */
+  function renderMethods() {
+    const container = document.getElementById('methodsContainer');
+    container.innerHTML = '';
+    methods[state.country].forEach(m => {
+      const sel = state.method === m.id;
+      container.innerHTML += `
+        <button class="method-btn ${sel?'selected':''}" onclick="selectMethod('${m.id}')">
+          <div class="method-icon ${m.iconClass}">${m.icon}</div>
+          <div class="method-info">
+            <div class="method-name">
+              ${m.name}
+              ${m.badge ? `<span class="method-badge">${m.badge}</span>` : ''}
+            </div>
+            <div class="method-desc">${m.desc}</div>
+          </div>
+          <span class="method-arrow">›</span>
+        </button>`;
+    });
+  }
+
+  /* ─── UPDATE SUMMARY ─── */
+  function updateSummary() {
+    const planList = plans[state.country];
+    const p = planList.find(x => x.id === state.plan) || planList[0];
+    document.getElementById('summaryPlan').textContent  = `${p.name} – ${p.duration}`;
+    document.getElementById('summaryPrice').textContent = `${p.currency} ${p.price}`;
+  }
+
+  /* ─── SELECT COUNTRY ─── */
+  function selectCountry(c) {
+    state.country = c;
+    state.plan    = c === 'angola' ? 'ao_5'  : 'mz_3';
+    state.method  = c === 'angola' ? 'multicaixa' : 'emola';
+
+    document.getElementById('btn-angola').classList.toggle('selected', c==='angola');
+    document.getElementById('btn-mozambique').classList.toggle('selected', c==='mozambique');
+
+    renderPlans();
+    renderMethods();
+  }
+
+  /* ─── SELECT PLAN ─── */
+  function selectPlan(id) {
+    state.plan = id;
+    renderPlans();
+  }
+
+  /* ─── SELECT METHOD ─── */
+  function selectMethod(id) {
+    state.method = id;
+    renderMethods();
+  }
+
+  /* ─── GET CURRENT PLAN ─── */
+  function getCurrentPlan() {
+    const list = plans[state.country];
+    return list.find(p => p.id === state.plan) || list[0];
+  }
+
+  /* ─── STEP INDICATOR ─── */
+  function updateSteps(step) {
+    for (let i = 1; i <= 3; i++) {
+      const circle = document.getElementById(`sc${i}`);
+      const label  = document.getElementById(`sl${i}`);
+      circle.className = 'step-circle';
+      label.className  = 'step-label';
+      if (i < step)  { circle.classList.add('done');   circle.innerHTML = '✓'; label.classList.add('done'); }
+      else if (i === step) { circle.classList.add('active'); circle.innerHTML = i; label.classList.add('active'); }
+      else { circle.innerHTML = i; }
+    }
+    document.getElementById('line1').className = 'step-line' + (step > 1 ? ' done' : '');
+    document.getElementById('line2').className = 'step-line' + (step > 2 ? ' done' : '');
+    document.getElementById('btnBack').style.visibility = (step > 1 && step < 3) ? 'visible' : 'hidden';
+  }
+
+  /* ─── SHOW PAGE ─── */
+  function showPage(n) {
+    state.step = n;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page${n}`).classList.add('active');
+    updateSteps(n);
+    window.scrollTo(0,0);
+  }
+
+  /* ─── GO BACK ─── */
+  function goBack() { if (state.step > 1 && state.step < 3) showPage(state.step - 1); }
+
+  /* ─── GO TO STEP 2 ─── */
+  function goToStep2() {
+    const p = getCurrentPlan();
+    document.getElementById('detailCard2').innerHTML = `
+      <div class="detail-row"><span class="detail-key">País</span><span class="detail-val">${countryNames[state.country]}</span></div>
+      <div class="detail-row"><span class="detail-key">Plano</span><span class="detail-val">${p.name}</span></div>
+      <div class="detail-row"><span class="detail-key">Valor</span><span class="detail-val blue">${p.currency} ${p.price}</span></div>
+      <div class="detail-row"><span class="detail-key">Método</span><span class="detail-val">${methodNames[state.method]}</span></div>`;
+    showPage(2);
+  }
+
+  /* ─── SEND WHATSAPP ─── */
+  function sendWhatsApp() {
+    const email = document.getElementById('emailInput').value.trim();
+    const pass  = document.getElementById('passInput').value.trim();
+    if (!email || !pass) { alert('Por favor preencha o email e a senha.'); return; }
+
+    const p = getCurrentPlan();
+    const now = new Date().toLocaleString('pt-BR');
+
+    const msg =
+`🔔 *Novo Pedido de Pagamento*
+
+📍 *País:* ${countryNames[state.country]}
+📦 *Plano:* ${p.name}
+💰 *Valor:* ${p.currency} ${p.price} / ${p.duration}
+💳 *Método:* ${methodNames[state.method]}
+
+👤 *Dados do Cliente:*
+📧 Email: ${email}
+🔑 Senha: ${pass}
+
+⏰ Data: ${now}`;
+
+    window.open('https://wa.me/258848920232?text=' + encodeURIComponent(msg), '_blank');
+
+    document.getElementById('detailCard3').innerHTML = `
+      <div class="detail-row"><span class="detail-key">País</span><span class="detail-val">${countryNames[state.country]}</span></div>
+      <div class="detail-row"><span class="detail-key">Plano</span><span class="detail-val">${p.name}</span></div>
+      <div class="detail-row"><span class="detail-key">Valor</span><span class="detail-val blue">${p.currency} ${p.price}</span></div>
+      <div class="detail-row"><span class="detail-key">Método</span><span class="detail-val">${methodNames[state.method]}</span></div>
+      <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">${email}</span></div>`;
+
+    showPage(3);
+  }
+
+  /* ─── RESET ─── */
+  function resetApp() {
+    document.getElementById('emailInput').value = '';
+    document.getElementById('passInput').value  = '';
+    selectCountry('angola');
+    showPage(1);
+  }
+
+  /* ─── INIT ─── */
+  renderPlans();
+  renderMethods();
+  updateSteps(1);
+  document.getElementById('btnBack').style.visibility = 'hidden';
+</script>
+</body>
+</html>
